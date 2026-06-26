@@ -1,14 +1,15 @@
 {
   "expo": {
-    "name": "pos-app",
-    "slug": "pos-app",
+    "name": "myLife",
+    "slug": "mylife",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "posapp",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.anonymous.mylife"
     },
     "android": {
       "adaptiveIcon": {
@@ -17,7 +18,8 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.anonymous.mylife"
     },
     "web": {
       "output": "static",
@@ -25,6 +27,7 @@
     },
     "plugins": [
       "expo-router",
+      "./plugins/withWidgetExported",
       [
         "expo-splash-screen",
         {
@@ -34,7 +37,37 @@
             "imageWidth": 76
           }
         }
-      ]
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "TodayWidget",
+              "label": "Today's Mission",
+              "minWidth": "200dp",
+              "minHeight": "100dp",
+              "updatePeriodMillis": 3600000
+            },
+            {
+              "name": "LargeTaskWidget",
+              "label": "All Tasks (Large)",
+              "minWidth": "250dp",
+              "minHeight": "250dp",
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 3600000
+            },
+            {
+              "name": "DashboardWidget",
+              "label": "MyLife Dashboard",
+              "minWidth": "250dp",
+              "minHeight": "150dp",
+              "updatePeriodMillis": 3600000
+            }
+          ]
+        }
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

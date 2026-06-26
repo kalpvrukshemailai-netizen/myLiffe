@@ -1,15 +1,58 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import { useColorScheme } from 'react-native';
+import '../styles/global.css';
+import '../widgets/widgetTaskHandler';
+import { Stack } from 'expo-router';
+import { useEffect } from 'react';
+import { initDb } from '../db/db';
+import { useAppStore } from '../store';
+import { View, Text } from 'react-native';
+import * as Notifications from 'expo-notifications';
+import { SidebarProvider } from '../components/Sidebar';
+import OnboardingModal from '../components/OnboardingModal';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function Layout() {
+  useEffect(() => {
+    Notifications.requestPermissionsAsync();
+  }, []);
+  const { isDbReady, setDbReady, loadUserProfile } = useAppStore();
+
+  useEffect(() => {
+    async function setup() {
+      try {
+        await initDb();
+        setDbReady(true);
+      } catch (e) {
+        console.error("DB Init error: ", e);
+      }
+    }
+    setup();
+  }, []);
+
+  useEffect(() => {
+    if (isDbReady) {
+      loadUserProfile();
+    }
+  }, [isDbReady]);
+
+  if (!isDbReady) {
+    return (
+      <View className="flex-1 bg-background justify-center items-center">
+        <Text className="text-text">Initializing OS...</Text>
+      </View>
+    );
+  }
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <SidebarProvider>
+      <Stack screenOptions={{ headerShown: false }} />
+      <OnboardingModal />
+    </SidebarProvider>
   );
 }
